@@ -19,6 +19,7 @@ const eventList = document.getElementById("event-list");
 const fightList = document.getElementById("fight-list");
 const errorBox = document.getElementById("error-box");
 const retryButton = document.getElementById("retry-btn");
+const countdown = document.getElementById("countdown");
 
 // turn the [name, date] pairs into objects, oldest first
 const events = [];
@@ -31,6 +32,7 @@ for (let i = 0; i < NUMBERED_EVENTS.length; i++) {
 }
 
 let currentIndex = 0;
+let timer = null;   // the countdown's setInterval
 
 
 // ---------- helpers ----------
@@ -127,8 +129,45 @@ function showEventList() {
   searchCount.textContent = count + " of " + events.length + " events";
 }
 
+// ---------- countdown ----------
+
+function startCountdown(eventDate) {
+  countdown.hidden = false;
+  updateCountdown(eventDate);
+  timer = setInterval(function () {
+    updateCountdown(eventDate);
+  }, 1000);
+}
+
+function stopCountdown() {
+  clearInterval(timer);
+  countdown.hidden = true;
+}
+
+function updateCountdown(eventDate) {
+  let secondsLeft = Math.floor((eventDate - new Date()) / 1000);
+  if (secondsLeft <= 0) {
+    secondsLeft = 0;
+    clearInterval(timer);
+  }
+
+  const days = Math.floor(secondsLeft / 86400);
+  const hours = Math.floor(secondsLeft / 3600) % 24;
+  const mins = Math.floor(secondsLeft / 60) % 60;
+  const secs = secondsLeft % 60;
+
+  document.getElementById("count-days").textContent = days;
+  document.getElementById("count-hours").textContent = String(hours).padStart(2, "0");
+  document.getElementById("count-mins").textContent = String(mins).padStart(2, "0");
+  document.getElementById("count-secs").textContent = String(secs).padStart(2, "0");
+}
+
+
 function showCard(card) {
   const upcoming = card.date > new Date();
+  if (upcoming) {
+    startCountdown(card.date);
+  }
   eventStatus.textContent = "UFC " + events[currentIndex].number + (upcoming ? " / upcoming" : " / results");
   eventName.textContent = card.name;
   eventMeta.textContent = card.date.toDateString();
@@ -174,6 +213,7 @@ async function loadEvent(index) {
   eventMeta.textContent = "loading the card...";
   fightList.innerHTML = "";
   errorBox.hidden = true;
+  stopCountdown();
   prevButton.disabled = index === 0;
   nextButton.disabled = index === events.length - 1;
   showEventList();
