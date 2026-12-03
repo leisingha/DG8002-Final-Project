@@ -1,9 +1,10 @@
 // api.js
 // All the calls to ESPN's public MMA feeds. No API key is needed.
 
-const SCOREBOARD_URL = "https://site.api.espn.com/apis/site/v2/sports/mma/ufc/scoreboard";
-const SEARCH_URL = "https://site.api.espn.com/apis/common/v3/search";
-const FIGHTER_URL = "https://site.web.api.espn.com/apis/common/v3/sports/mma/athletes/";
+const BASE = "https://site.web.api.espn.com/apis/";
+const SCOREBOARD_URL = BASE + "site/v2/sports/mma/ufc/scoreboard";
+const SEARCH_URL = BASE + "common/v3/search";
+const FIGHTER_URL = BASE + "common/v3/sports/mma/athletes/";
 
 
 async function getJson(url) {
