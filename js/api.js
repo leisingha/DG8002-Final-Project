@@ -1,21 +1,28 @@
 // api.js
 // Everything that talks to the ESPN scoreboard feed lives here.
-// No API key is needed. With no date it returns the next (or current) event.
+// No API key is needed.
+//   scoreboard?dates=YYYYMMDD-YYYYMMDD  -> the events in that date range, with every bout
+//   scoreboard?dates=YYYY&limit=1       -> that year's calendar (and only one event, to keep it small)
 
 const BASE_URL = "https://site.api.espn.com/apis/site/v2/sports/mma/ufc/scoreboard";
 
-// fetch the scoreboard. dates is optional, e.g. "20260124-20260125"
-export async function getScoreboard(dates) {
-  let url = BASE_URL;
-  if (dates) {
-    url = url + "?dates=" + dates;
-  }
-
+async function getJson(url) {
   const response = await fetch(url);
   if (!response.ok) {
     throw new Error("ESPN answered with status " + response.status);
   }
   return await response.json();
+}
+
+// pulls the number out of an event name: "UFC 200: Tate vs. Nunes" -> "200".
+// it's kept as text because of the two half events, UFC 17.5 and UFC 37.5.
+// returns null for anything that isn't a numbered event (Fight Nights etc.)
+export function getEventNumber(name) {
+  const match = /^UFC (\d+(\.\d+)?)/.exec(name);
+  if (match) {
+    return match[1];
+  }
+  return null;
 }
 
 // turn a Date into the YYYYMMDD text ESPN expects (in UTC)
@@ -26,13 +33,46 @@ export function toEspnDate(date) {
   return year + month + day;
 }
 
-// calendar entries are in UTC, but ESPN files events under the US date.
-// starting the range a day early makes sure the event is inside it.
-export function getDateRange(calendarEntry) {
-  const start = new Date(calendarEntry.startDate);
+// ESPN files events under the US date, which can be a day off from UTC,
+// so search from the day before to the day after
+function getDateRange(dateText) {
+  const start = new Date(dateText + "T00:00:00Z");
   start.setUTCDate(start.getUTCDate() - 1);
-  const end = new Date(calendarEntry.endDate);
+  const end = new Date(dateText + "T00:00:00Z");
+  end.setUTCDate(end.getUTCDate() + 1);
   return toEspnDate(start) + "-" + toEspnDate(end);
+}
+
+// load one numbered event. dateText is "YYYY-MM-DD", number is "200".
+// returns the raw ESPN event, or null if ESPN has nothing for it.
+export async function getNumberedEvent(number, dateText) {
+  const data = await getJson(BASE_URL + "?dates=" + getDateRange(dateText));
+  const events = data.events || [];
+
+  // a range can hold a Fight Night too, so match on the number
+  for (let i = 0; i < events.length; i++) {
+    if (getEventNumber(events[i].name) === number) {
+      return events[i];
+    }
+  }
+  return null;
+}
+
+// the numbered events in one year's calendar, as [name, "YYYY-MM-DD"] pairs
+export async function getNumberedEventsForYear(year) {
+  const data = await getJson(BASE_URL + "?dates=" + year + "&limit=1");
+  const list = [];
+  if (!data.leagues || !data.leagues[0] || !data.leagues[0].calendar) {
+    return list;
+  }
+
+  const calendar = data.leagues[0].calendar;
+  for (let i = 0; i < calendar.length; i++) {
+    if (getEventNumber(calendar[i].label) !== null) {
+      list.push([calendar[i].label, calendar[i].startDate.slice(0, 10)]);
+    }
+  }
+  return list;
 }
 
 // ESPN sends a lot of data. This pulls out only what the page shows.
@@ -46,15 +86,27 @@ export function simplifyEvent(event) {
 
     for (let j = 0; j < comp.competitors.length; j++) {
       const person = comp.competitors[j];
+
       let record = "";
       if (person.records && person.records.length > 0) {
         record = person.records[0].summary;
       }
+
+      // judges' totals, only there when the fight went to a decision
+      const judges = [];
+      if (person.linescores && person.linescores.length > 0 && person.linescores[0].linescores) {
+        const cards = person.linescores[0].linescores;
+        for (let k = 0; k < cards.length; k++) {
+          judges.push(cards[k].value);
+        }
+      }
+
       fighters.push({
         name: person.athlete ? person.athlete.displayName : "TBA",
         record: record,
         winner: person.winner === true,
-        order: person.order
+        order: person.order,
+        judges: judges
       });
     }
 
