@@ -3,99 +3,66 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Fight Week | Event Lookup</title>
-  <meta name="description" content="Look up any numbered UFC event, from UFC 1 to the next one, with the full fight card and results.">
+  <title>Fight Week | Events</title>
   <link rel="icon" href="images/octagon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/style.css">
   <script type="module" src="js/lookup.js"></script>
 </head>
 <body>
-  <a class="skip-link" href="#main">skip to content</a>
 
   <header id="site-header">
     <a class="logo" href="index.html">
-      <img src="images/octagon.svg" alt="" width="40" height="40">
-      <span>fight week</span>
+      <img src="images/octagon.svg" alt="" width="36" height="36">
+      fight week
     </a>
-    <button id="menu-toggle" class="nav-btn" type="button" aria-expanded="false" aria-controls="main-nav">menu</button>
-    <nav id="main-nav" aria-label="Main">
-      <ul>
-        <li><a class="nav-link" href="index.html">event lookup</a></li>
-        <li><a class="nav-link" href="scorecard.html">judge it</a></li>
-        <li><a class="nav-link" href="weigh-in.html">make weight</a></li>
-        <li><button id="theme-toggle" class="nav-btn" type="button" aria-pressed="false">dark mode</button></li>
-      </ul>
+    <nav>
+      <a class="nav-link current" href="index.html">events</a>
+      <a class="nav-link" href="fighter.html">fighters</a>
     </nav>
   </header>
 
-  <main id="main">
+  <main>
 
-    <section id="event-hero" class="card hero" aria-labelledby="event-name">
+    <section id="event-hero" class="card hero">
       <p id="event-status" class="kicker">loading</p>
       <h1 id="event-name">pulling up the card</h1>
       <p id="event-meta" class="meta"></p>
-
-      <div id="countdown" class="countdown" hidden>
-        <div class="count-box"><span id="count-days" class="count-num">0</span><span class="count-label">days</span></div>
-        <div class="count-box"><span id="count-hours" class="count-num">0</span><span class="count-label">hrs</span></div>
-        <div class="count-box"><span id="count-mins" class="count-num">0</span><span class="count-label">min</span></div>
-        <div class="count-box"><span id="count-secs" class="count-num">0</span><span class="count-label">sec</span></div>
-      </div>
-
-      <div class="hero-nav">
-        <button id="prev-btn" class="btn btn-dark" type="button">&larr; <span id="prev-label">prev</span></button>
-        <button id="next-btn" class="btn btn-dark" type="button"><span id="next-label">next</span> &rarr;</button>
+      <div class="hero-buttons">
+        <button id="prev-btn" class="btn btn-dark" type="button">&larr; previous</button>
+        <button id="next-btn" class="btn btn-dark" type="button">next &rarr;</button>
       </div>
     </section>
 
-    <section id="lookup" class="card" aria-labelledby="lookup-heading">
-      <h2 id="lookup-heading">look up an event</h2>
-
-      <form id="jump-form" class="jump-row" novalidate>
-        <div class="field">
-          <label for="jump-input">UFC number</label>
-          <div class="prefix-input">
-            <span class="prefix" aria-hidden="true">UFC</span>
-            <input id="jump-input" name="number" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 200">
-          </div>
-        </div>
-        <button class="btn" type="submit">look up</button>
-      </form>
-      <p id="jump-error" class="form-error" role="alert"></p>
-
-      <div class="field">
-        <label for="search-input">or search every numbered event</label>
-        <input id="search-input" type="search" autocomplete="off" placeholder="fighter, number or year, e.g. McGregor">
-      </div>
-      <p id="search-count" class="small" aria-live="polite"></p>
-      <ul id="event-list" class="event-list" aria-label="Numbered UFC events"></ul>
-    </section>
-
-    <section id="card-section" class="card" aria-labelledby="card-heading">
-      <div class="card-top">
-        <h2 id="card-heading">the card</h2>
-        <div class="field filter-field">
-          <label for="weight-filter">weight class</label>
-          <select id="weight-filter">
-            <option value="all">all weight classes</option>
-          </select>
-        </div>
-      </div>
-      <p id="card-count" class="small" aria-live="polite"></p>
-
-      <div id="error-box" class="error-box" role="alert" hidden>
-        <p id="error-text"></p>
+    <section id="card-section" class="card">
+      <h2>the card</h2>
+      <div id="error-box" class="error-box" hidden>
+        <p>Couldn't reach ESPN. Check your connection and try again.</p>
         <button id="retry-btn" class="btn" type="button">try again</button>
       </div>
-
       <ol id="fight-list" class="fight-list"></ol>
+    </section>
+
+    <section id="lookup" class="card">
+      <h2>find an event</h2>
+
+      <form id="jump-form" class="form-row">
+        <label for="jump-input">UFC number</label>
+        <input id="jump-input" type="text" placeholder="e.g. 200" autocomplete="off">
+        <button class="btn" type="submit">go</button>
+      </form>
+      <p id="jump-error" class="error-text"></p>
+
+      <label for="search-input">or search every numbered event</label>
+      <input id="search-input" type="text" placeholder="fighter or year, e.g. McGregor" autocomplete="off">
+      <p id="search-count" class="small"></p>
+      <ul id="event-list" class="event-list"></ul>
     </section>
 
   </main>
 
   <footer id="site-footer">
-    <p>unofficial fan project for DG8002. not affiliated with the UFC.</p>
-    <p>fight data from ESPN's public scoreboard feed.</p>
+    <p>unofficial fan project for DG8002. not affiliated with the UFC. data from ESPN.</p>
   </footer>
+
 </body>
 </html>

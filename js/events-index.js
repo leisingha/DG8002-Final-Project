@@ -4,7 +4,6 @@
 // doesn't have to download 35 seasons every time it loads.
 // Each entry: [event name, start date in UTC (YYYY-MM-DD)].
 // UFC 151, 176 and 233 were cancelled, so they are not in the list.
-// fight-night.js adds any newer numbered events from the live feed on top of this.
 
 export const NUMBERED_EVENTS = [
   ["UFC 1: The Beginning", "1993-11-13"],

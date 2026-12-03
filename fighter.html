@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fight Week | Fighters</title>
+  <link rel="icon" href="images/octagon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/fighter.js"></script>
+</head>
+<body>
+
+  <header id="site-header">
+    <a class="logo" href="index.html">
+      <img src="images/octagon.svg" alt="" width="36" height="36">
+      fight week
+    </a>
+    <nav>
+      <a class="nav-link" href="index.html">events</a>
+      <a class="nav-link current" href="fighter.html">fighters</a>
+    </nav>
+  </header>
+
+  <main>
+
+    <section id="search-section" class="card">
+      <h2>find a fighter</h2>
+      <form id="search-form" class="form-row">
+        <label for="name-input">name</label>
+        <input id="name-input" type="text" placeholder="e.g. Jon Jones" autocomplete="off">
+        <button class="btn" type="submit">search</button>
+      </form>
+      <p id="search-message" class="small"></p>
+      <ul id="results" class="result-list"></ul>
+    </section>
+
+    <section id="profile" class="card hero" hidden>
+      <p id="nickname" class="kicker"></p>
+      <h1 id="fighter-name"></h1>
+      <p id="fighter-record" class="big-record"></p>
+      <table id="stats-table" class="stats-table">
+        <tbody id="stats-body"></tbody>
+      </table>
+    </section>
+
+    <section id="history" class="card" hidden>
+      <h2>fight history</h2>
+      <div class="table-wrap">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>date</th>
+              <th>result</th>
+              <th>opponent</th>
+              <th>method</th>
+              <th>event</th>
+            </tr>
+          </thead>
+          <tbody id="history-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer id="site-footer">
+    <p>unofficial fan project for DG8002. not affiliated with the UFC. data from ESPN.</p>
+  </footer>
+
+</body>
+</html>
