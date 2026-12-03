@@ -1,52 +1,48 @@
 # Fight Week
 
-An unofficial UFC fan site built for the DG8002 Website Project (solo).
-Plain HTML, CSS, and JavaScript modules. No frameworks, no build step.
+An unofficial UFC fan site for the DG8002 Website Project (solo).
+Plain HTML, CSS and JavaScript modules. No frameworks, no build step.
 
 ## Pages
 
 | Page | File | What it does |
 | --- | --- | --- |
-| Event Lookup | `index.html` | Look up any numbered UFC event (UFC 1 onward) by number, search, or prev/next. Loads the full card from ESPN with results and judges' scores, counts down to upcoming events, filters by weight class. Links like `index.html#ufc-200` open that event. |
-| Judge It | `scorecard.html` | Score a 3 or 5 round fight with the 10-point must system and get a verdict. |
-| Make Weight | `weigh-in.html` | Enter a weight in lbs or kg and see which division it fits, how far under the limit it is, and the cut to the next division down. |
+| Events | `index.html` | Look up any numbered UFC event (UFC 1 onward) by number, by searching the list, or with previous / next. Shows the full fight card with results and judges' scores. `index.html?ufc=229` opens UFC 229. |
+| Fighters | `fighter.html` | Search for a fighter by name and see their record, stats and full fight history. `fighter.html?id=3022677` opens that fighter. Fighter names on the event page link here. |
 
 ## Files
 
 ```
-css/style.css      shared neo-brutalist styles
-js/nav.js          menu button, dark mode, current page link (used on every page)
-js/api.js          fetch + cleanup for the ESPN scoreboard feed
-js/events-index.js every numbered event and its date (built from ESPN's calendars)
-js/countdown.js    time-left maths for the countdown
-js/lookup.js       index.html page script
-js/scoring.js      10-point must maths
-js/scorecard.js    scorecard.html page script
-js/divisions.js    division limits and unit conversion
-js/weigh-in.js     weigh-in.html page script
-images/octagon.svg logo
+index.html          events page
+fighter.html        fighters page
+css/style.css       all the styles
+js/api.js           every call to ESPN
+js/events-index.js  list of every numbered UFC event and its date
+js/lookup.js        script for index.html
+js/fighter.js       script for fighter.html
+images/octagon.svg  logo
 ```
 
 ## Running it locally
 
-The scripts are ES modules, so opening the HTML file straight from your folder
-(`file://`) will not run them. Use a local server instead, for example the
-VS Code Live Server extension, or:
+The scripts are ES modules, so they won't run if you open the HTML file straight
+from your folder (`file://`). Use the VS Code Live Server extension, or run
 
 ```
 python3 -m http.server 8000
 ```
 
-then open http://localhost:8000.
+and open http://localhost:8000.
 
 ## API
 
-`https://site.api.espn.com/apis/site/v2/sports/mma/ufc/scoreboard`, no key needed.
+ESPN's public feeds on `https://site.web.api.espn.com/apis/`. No key needed.
 
-- `?dates=YYYYMMDD-YYYYMMDD` returns the events in that range with every bout. The lookup searches the day before to the day after an event's date and picks the event whose number matches.
-- `?dates=YYYY&limit=1` returns that year's calendar. `events-index.js` was built from these for 1993 to 2027, and the page checks this year and next year on load to add any newer numbered events.
+- `site/v2/sports/mma/ufc/scoreboard?dates=YYYYMMDD-YYYYMMDD` gives the events in a date range with every bout. The page searches the day before to the day after an event's date and picks the event whose number matches.
+- `common/v3/search?type=player&sport=mma&query=NAME` finds fighters.
+- `common/v3/sports/mma/athletes/ID` gives a fighter's profile and fight history.
 
-ESPN has no UFC 151, 176 or 233 (cancelled events). It is an unofficial feed,
-so the page shows an error message with a retry button if it fails.
+`events-index.js` was built from ESPN's season calendars (`scoreboard?dates=YYYY`) for 1993 to 2027.
+UFC 151, 176 and 233 aren't in it because they were cancelled.
 
 Not affiliated with the UFC or ESPN.

@@ -352,6 +352,11 @@ main {
 
 .winner .fighter-name {
   background-color: #e8ff35;
+  align-self: flex-start;
+}
+
+.fighter:last-child .fighter-name {
+  align-self: flex-end;
 }
 
 .vs {
@@ -436,6 +441,10 @@ main {
 
   .fighter:last-child {
     text-align: left;
+  }
+
+  .fighter:last-child .fighter-name {
+    align-self: flex-start;
   }
 
   .vs {
