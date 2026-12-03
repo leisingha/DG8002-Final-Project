@@ -37,7 +37,7 @@ searchForm.addEventListener("submit", async function (event) {
     searchMessage.textContent = fighters.length + " found";
     let html = "";
     for (let i = 0; i < fighters.length; i++) {
-      html += `<li><a class="result-link" href="fighter.html?id=${fighters[i].id}">${fighters[i].name}</a></li>`;
+      html += `<li><a class="row-link" href="fighter.html?id=${fighters[i].id}">${fighters[i].name}</a></li>`;
     }
     results.innerHTML = html;
   } catch (error) {
